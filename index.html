@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TimePal</title>
+  <style>
+    /* Base layout and typography */
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      background-color: #121417;
+      color: #e6edf3;
+    }
+
+    h2 {
+      color: #f0f6fc;
+      margin-bottom: 1rem;
+    }
+
+    /* Hidden utility for collapsing the textarea cleanly */
+    .hidden {
+      display: none;
+    }
+
+    /* Input textarea styling */
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      padding: 0.65rem;
+      background-color: #1b1f24;
+      color: #e6edf3;
+      border: 1px solid #323842;
+      border-radius: 6px;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea::placeholder {
+      color: #6e7681;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #0066cc;
+      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.25);
+    }
+
+    /* Action button styling */
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .button-group-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.25rem;
+      font-size: 15px;
+      cursor: pointer;
+      background-color: #0066cc;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+    button:hover {
+      background-color: #0052a3;
+    }
+    button.secondary {
+      background-color: #6c757d;
+      color: #fff;
+    }
+    button.secondary:hover {
+      background-color: #5a6268;
+    }
+    button.toggle-btn {
+      background-color: #252a31;
+      color: #e6edf3;
+      border: 1px solid #323842;
+    }
+    button.toggle-btn:hover {
+      background-color: #2f3640;
+    }
+    button.timer-start {
+      background-color: #198754;
+      color: #fff;
+    }
+    button.timer-start:hover {
+      background-color: #157347;
+    }
+    button.timer-stop {
+      background-color: #dc3545;
+      color: #fff;
+    }
+    button.timer-stop:hover {
+      background-color: #bb2d3b;
+    }
+    .btn-icon {
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Results table styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+      font-size: 14px;
+      background-color: #1b1f24;
+      border: 1px solid #323842;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #323842;
+    }
+    th {
+      background-color: #252a31;
+      color: #f0f6fc;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-weight: 600;
+    }
+    tbody tr:hover {
+      background-color: #21262d;
+    }
+    tfoot td {
+      font-weight: bold;
+      border-top: 2px solid #484f58;
+      border-bottom: none;
+      background-color: #252a31;
+      color: #f0f6fc;
+    }
+
+    /* Utility classes */
+    .error {
+      color: #ff6b6b;
+    }
+    .in-progress {
+      color: #58a6ff;
+      font-style: italic;
+    }
+    .running {
+      color: #58a6ff;
+      font-style: italic;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .last-calculated {
+      margin-top: 0.75rem;
+      font-size: 12px;
+      color: #8b949e;
+      text-align: right;
+    }
+    td.num {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    th.num {
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>TimePal</h2>
+  <!-- 10-row textarea for entering time ranges (hidden by default) -->
+  <textarea id="timeInput" class="hidden" rows="10" placeholder="6:12p - 7:14p&#10;9:00am - 11:30am&#10;11:45p - 1:15a"></textarea>
+  <div class="button-group">
+    <div class="button-group-left">
+      <button id="calcBtn" type="button">Calculate</button>
+      <button id="clearBtn" class="secondary" type="button">Clear</button>
+      <button id="toggleTextareaBtn" class="toggle-btn" type="button" aria-expanded="false" aria-controls="timeInput">Show Input</button>
+    </div>
+    <button id="timerBtn" class="timer-start" type="button"><span class="btn-icon">&#9654;</span> Start</button>
+  </div>
+
+  <!-- Container where the calculated results table will be injected -->
+  <div id="output"></div>
+  <div id="lastCalc" class="last-calculated"></div>
+
+  <script>
+    // Track whether the timer is currently running
+    let isTimerRunning = false;
+    // Track whether the textarea is currently hidden (defaults to true)
+    let isTextareaHidden = true;
+
+    /**
+     * Formats a Date object into compact 12-hour time (e.g., "12:49p" or "6:12a").
+     */
+    function formatCompactTime(date) {
+      let hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const suffix = hours >= 12 ? 'p' : 'a';
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      return `${hours}:${minutes}${suffix}`;
+    }
+
+    /**
+     * Updates the Start/Stop button UI to reflect the current timer state.
+     */
+    function updateTimerButtonUI() {
+      const timerBtn = document.getElementById('timerBtn');
+      if (isTimerRunning) {
+        timerBtn.className = 'timer-stop';
+        timerBtn.innerHTML = '<span class="btn-icon">&#9632;</span> Stop';
+      } else {
+        timerBtn.className = 'timer-start';
+        timerBtn.innerHTML = '<span class="btn-icon">&#9654;</span> Start';
+      }
+    }
+
+    /**
+     * Parses a time string (e.g., "6:12p", "12pm", "11:30am", "18:15") into minutes since midnight.
+     * Supports optional :MM minutes (defaults to 00 if omitted).
+     * Returns null if the string is invalid.
+     */
+    function parseTimeToMinutes(str) {
+      const match = str.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap]m?)?$/i);
+      if (!match) return null;
+
+      let hours = parseInt(match[1], 10);
+      const minutes = match[2] ? parseInt(match[2], 10) : 0;
+      const meridiem = match[3] ? match[3].toLowerCase() : null;
+
+      if (minutes > 59) return null;
+
+      if (meridiem) {
+        if (hours < 1 || hours > 12) return null;
+        const isPM = meridiem.startsWith('p');
+        if (hours === 12) {
+          hours = isPM ? 12 : 0;
+        } else if (isPM) {
+          hours += 12;
+        }
+      } else {
+        if (hours > 23) return null;
+      }
+
+      return hours * 60 + minutes;
+    }
+
+    /**
+     * Formats a duration in minutes into "Xh XXm" format.
+     */
+    function formatDuration(totalMinutes) {
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      return `${hrs}h ${String(mins).padStart(2, '0')}m`;
+    }
+
+    /**
+     * Formats a duration in minutes into decimal hours (2 decimal places).
+     */
+    function formatDecimal(totalMinutes) {
+      return (totalMinutes / 60).toFixed(2);
+    }
+
+    /**
+     * Parses all lines in the textarea, renders the results table,
+     * and updates the "Last calculated" timestamp.
+     * When updateTimestamp is false (e.g., immediately upon clicking Start),
+     * the table is shown with the "running" row without altering the last calculation time.
+     */
+    function calculateDurations(updateTimestamp = true) {
+      const rawText = document.getElementById('timeInput').value;
+      const lines = rawText.split(/\r?\n/);
+      const output = document.getElementById('output');
+      const lastCalc = document.getElementById('lastCalc');
+
+      let totalMinutes = 0;
+      let rowsHtml = '';
+
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        const parts = trimmed.split(/\s*[-–—]\s*/);
+
+        // Handle an open timer line (e.g., "12:49p" or "12:49p -")
+        if (parts.length === 1 || (parts.length === 2 && parts[1] === '')) {
+          const singleStart = parseTimeToMinutes(parts[0]);
+          if (singleStart !== null) {
+            rowsHtml += `
+              <tr>
+                <td>${trimmed}</td>
+                <td class="num running">running</td>
+                <td class="num running">running</td>
+              </tr>
+            `;
+            return;
+          }
+        }
+
+        if (parts.length !== 2) {
+          rowsHtml += `<tr><td>${trimmed}</td><td class="error" colspan="2">Invalid format</td></tr>`;
+          return;
+        }
+
+        const start = parseTimeToMinutes(parts[0]);
+        const end = parseTimeToMinutes(parts[1]);
+
+        if (start === null || end === null) {
+          rowsHtml += `<tr><td>${trimmed}</td><td class="error" colspan="2">Invalid time</td></tr>`;
+          return;
+        }
+
+        // Calculate difference, rolling across midnight if needed
+        let diff = end - start;
+        if (diff < 0) {
+          diff += 24 * 60;
+        }
+
+        totalMinutes += diff;
+        rowsHtml += `
+          <tr>
+            <td>${trimmed}</td>
+            <td class="num">${formatDuration(diff)}</td>
+            <td class="num">${formatDecimal(diff)} hrs</td>
+          </tr>
+        `;
+      });
+
+      if (updateTimestamp) {
+        const now = new Date();
+        lastCalc.textContent = `Last calculated at ${now.toLocaleTimeString()}`;
+      }
+
+      if (!rowsHtml) {
+        output.innerHTML = '';
+        return;
+      }
+
+      // Render the complete results table with total footer
+      output.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Entry</th>
+              <th class="num">Duration</th>
+              <th class="num">Decimal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td class="num">${formatDuration(totalMinutes)}</td>
+              <td class="num">${formatDecimal(totalMinutes)} hrs</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+    }
+
+    // Attach click handler to the Calculate button
+    document.getElementById('calcBtn').addEventListener('click', () => calculateDurations(true));
+
+    // Attach click handler to the Start/Stop timer toggle button
+    document.getElementById('timerBtn').addEventListener('click', () => {
+      const timeInput = document.getElementById('timeInput');
+      const currentTime = formatCompactTime(new Date());
+
+      if (!isTimerRunning) {
+        // Start state: add a new line with the current time and show table with "running" row
+        const existing = timeInput.value;
+        const needsNewline = existing.length > 0 && !existing.endsWith('\n');
+        timeInput.value = existing + (needsNewline ? '\n' : '') + `${currentTime} - `;
+        timeInput.scrollTop = timeInput.scrollHeight;
+
+        isTimerRunning = true;
+        updateTimerButtonUI();
+        calculateDurations(false);
+      } else {
+        // Stop state: append the end time to the active line and recalculate totals & timestamp
+        const lines = timeInput.value.split(/\r?\n/);
+        let targetIdx = lines.length - 1;
+        while (targetIdx > 0 && lines[targetIdx].trim() === '') {
+          targetIdx--;
+        }
+
+        const activeLine = lines[targetIdx].trim();
+        if (!activeLine) {
+          lines[targetIdx] = `${currentTime} - ${currentTime}`;
+        } else if (/[-–—]\s*$/.test(activeLine)) {
+          lines[targetIdx] = `${activeLine} ${currentTime}`;
+        } else {
+          lines[targetIdx] = `${activeLine} - ${currentTime}`;
+        }
+
+        timeInput.value = lines.join('\n');
+        isTimerRunning = false;
+        updateTimerButtonUI();
+        calculateDurations(true);
+      }
+    });
+
+    // Attach click handler to the Clear button
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      const timeInput = document.getElementById('timeInput');
+      timeInput.value = '';
+      document.getElementById('output').innerHTML = '';
+      document.getElementById('lastCalc').textContent = '';
+      isTimerRunning = false;
+      updateTimerButtonUI();
+      if (!isTextareaHidden) {
+        timeInput.focus();
+      }
+    });
+
+    // Attach click handler to toggle visibility of the 10-row textarea
+    document.getElementById('toggleTextareaBtn').addEventListener('click', () => {
+      const timeInput = document.getElementById('timeInput');
+      const toggleBtn = document.getElementById('toggleTextareaBtn');
+
+      isTextareaHidden = !isTextareaHidden;
+      timeInput.classList.toggle('hidden', isTextareaHidden);
+      toggleBtn.setAttribute('aria-expanded', String(!isTextareaHidden));
+      toggleBtn.textContent = isTextareaHidden ? 'Show Input' : 'Hide Input';
+
+      if (!isTextareaHidden) {
+        timeInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
