@@ -203,55 +203,123 @@
       margin-left: auto;
     }
 
-    /* Centered dark purple-slate modal for manual entries */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(8, 6, 18, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 1000;
+    /* Cleared History section */
+    .history-section {
+      margin-top: 1.5rem;
     }
-    .modal-backdrop.open {
+    .history-header {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
     }
-    .modal {
-      width: 100%;
-      max-width: 560px;
-      background-color: #191533;
-      border: 1px solid #352c5c;
+    .history-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #c4b5fd;
+      letter-spacing: 0.01em;
+    }
+    .history-item {
+      background-color: #16122b;
+      border: 1px solid #302759;
       border-radius: 8px;
-      padding: 1.25rem;
-      box-shadow: 0 16px 40px rgba(5, 4, 14, 0.7);
+      margin-bottom: 0.6rem;
+      overflow: hidden;
     }
-    .modal-header {
+    .history-item summary {
+      cursor: pointer;
+      padding: 0.65rem 0.9rem;
+      font-size: 13px;
+      color: #ddd6fe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      list-style: none;
+      user-select: none;
+      background-color: #1b1636;
+    }
+    .history-item summary::-webkit-details-marker {
+      display: none;
+    }
+    .history-item summary:hover {
+      background-color: #231c44;
+    }
+    .history-meta {
+      font-size: 12px;
+      color: #9b90c9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .history-body {
+      padding: 0.75rem;
+      border-top: 1px solid #2a234d;
+    }
+    .history-body table {
+      font-size: 13px;
+    }
+
+    /* Expandable manual entries panel */
+    .manual-entries-panel {
+      margin-bottom: 0.75rem;
+      background-color: #16122b;
+      border: 1px solid #302759;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 10px 28px rgba(5, 4, 14, 0.45);
+      display: none;
+    }
+    .manual-entries-panel.open {
+      display: block;
+    }
+    .manual-entries-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
     }
-    .modal-header h3 {
+    .manual-entries-header h3 {
       margin: 0;
-      font-size: 16px;
-      color: #f5f3ff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ddd6fe;
     }
-    .modal-actions {
+    .manual-entries-actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.5rem;
-      margin-top: 0.75rem;
+      margin-top: 0.65rem;
+    }
+
+    /* Simple page footer with version */
+    .app-footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 12px;
+      color: #6b6196;
+      letter-spacing: 0.02em;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top header row with TimePal title on left and Add manual entries on right -->
+  <!-- Top header row with TimePal title on left and Add manual entries toggle on right -->
   <header class="app-header">
     <h2>TimePal</h2>
-    <button id="openModalBtn" class="secondary" type="button">Add manual entries...</button>
+    <button id="toggleManualBtn" class="secondary" type="button" aria-expanded="false" aria-controls="manualEntriesPanel">Add manual entries...</button>
   </header>
+
+  <!-- Expandable manual entries section -->
+  <section id="manualEntriesPanel" class="manual-entries-panel" aria-label="Manual Entries" aria-hidden="true">
+    <div class="manual-entries-header">
+      <h3>Add Manual Entries</h3>
+    </div>
+    <textarea id="timeInput" rows="7" placeholder="6:12p - 7:14p&#10;12pm - 12:13p&#10;11:45p - 1:15a"></textarea>
+    <div class="manual-entries-actions">
+      <button id="cancelManualBtn" class="secondary" type="button">Cancel</button>
+      <button id="saveCalcManualBtn" class="primary" type="button">Calculate &amp; Close</button>
+    </div>
+  </section>
 
   <!-- Full-width Start / Stop timer row -->
   <div class="timer-row">
@@ -272,25 +340,24 @@
     </div>
   </section>
 
-  <!-- Manual entries modal dialog -->
-  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="modalTitle">Add Manual Entries</h3>
-      </div>
-      <textarea id="timeInput" rows="10" placeholder="6:12p - 7:14p&#10;12pm - 12:13p&#10;11:45p - 1:15a"></textarea>
-      <div class="modal-actions">
-        <button id="cancelModalBtn" class="secondary" type="button">Cancel</button>
-        <button id="saveCalcModalBtn" class="primary" type="button">Calculate &amp; Close</button>
-      </div>
+  <!-- History of cleared entry tables -->
+  <section id="historySection" class="history-section" style="display: none;" aria-label="Cleared History">
+    <div class="history-header">
+      <h3>History</h3>
     </div>
-  </div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- Simple app footer -->
+  <footer class="app-footer">
+    TimePal v1.0.0
+  </footer>
 
   <script>
-    const openModalBtn = document.getElementById('openModalBtn');
-    const modalBackdrop = document.getElementById('modalBackdrop');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const saveCalcModalBtn = document.getElementById('saveCalcModalBtn');
+    const toggleManualBtn = document.getElementById('toggleManualBtn');
+    const manualEntriesPanel = document.getElementById('manualEntriesPanel');
+    const cancelManualBtn = document.getElementById('cancelManualBtn');
+    const saveCalcManualBtn = document.getElementById('saveCalcManualBtn');
     const timeInput = document.getElementById('timeInput');
     const timerBtn = document.getElementById('timerBtn');
     const timerIcon = document.getElementById('timerIcon');
@@ -300,6 +367,8 @@
     const output = document.getElementById('output');
     const tableFooterActions = document.getElementById('tableFooterActions');
     const lastCalculatedEl = document.getElementById('lastCalculated');
+    const historySection = document.getElementById('historySection');
+    const historyList = document.getElementById('historyList');
 
     // Inline clock icon shown beside active running entries
     const CLOCK_SVG = `
@@ -312,22 +381,24 @@
     let isTimerRunning = false;
     let liveTickInterval = null;
     let lastCalculatedTime = null;
-    let modalSnapshot = '';
+    let manualSnapshot = '';
     let clearConfirmInterval = null;
     let clearConfirmRemaining = 0;
     let isClearConfirming = false;
+    let clearedHistory = [];
 
     const STORAGE_KEY = 'timepal_state_v1';
 
     /**
-     * Saves current entries, timer state, and last calculated timestamp to localStorage,
+     * Saves current entries, timer state, last calculated timestamp, and cleared history to localStorage,
      * and notifies any native WKWebView host if present.
      */
     function saveState() {
       const payload = {
         rawText: timeInput.value,
         isTimerRunning,
-        lastCalculatedISO: lastCalculatedTime ? lastCalculatedTime.toISOString() : null
+        lastCalculatedISO: lastCalculatedTime ? lastCalculatedTime.toISOString() : null,
+        clearedHistory
       };
 
       try {
@@ -365,6 +436,11 @@
             lastCalculatedTime = parsedDate;
           }
         }
+
+        if (Array.isArray(saved.clearedHistory)) {
+          clearedHistory = saved.clearedHistory;
+        }
+        renderHistory();
 
         // Verify the last non-empty line actually has an open dash if timer was running
         const lines = timeInput.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -452,6 +528,37 @@
     }
 
     /**
+     * Formats a Date into a short readable date (e.g., "12/17/2026") for the Date column.
+     */
+    function formatShortDate(date = new Date()) {
+      return date.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' });
+    }
+
+    /**
+     * Renders the expandable history list of cleared entry tables.
+     */
+    function renderHistory() {
+      if (!clearedHistory.length) {
+        historySection.style.display = 'none';
+        historyList.innerHTML = '';
+        return;
+      }
+
+      historySection.style.display = 'block';
+      historyList.innerHTML = clearedHistory.map((item) => `
+        <details class="history-item">
+          <summary>
+            <span>Cleared at ${escapeHtml(item.clearedAt)}</span>
+            <span class="history-meta">${escapeHtml(item.summary)}</span>
+          </summary>
+          <div class="history-body">
+            ${item.tableHtml}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    /**
      * Updates the Start/Stop button appearance and ARIA state.
      */
     function setTimerButtonState(running) {
@@ -492,7 +599,7 @@
     }
 
     /**
-     * Evaluates all lines in the textarea, renders the 4-column table (Start, End, Duration, Decimal),
+     * Evaluates all lines in the textarea, renders the 5-column table (Date, Start, End, Duration, Decimal),
      * toggles the Clear button, and optionally updates the "Last calculated at" timestamp.
      */
     function calculate({ recordTimestamp = true, persist = true } = {}) {
@@ -504,12 +611,13 @@
       let entryCount = 0;
       const nowCompact = formatCompactTime();
       const nowMins = parseTimeToMinutes(nowCompact);
+      const currentDateStr = formatShortDate();
 
       lines.forEach((line) => {
         const trimmed = line.trim();
         if (!trimmed) return;
 
-        // Render active running timer row with separate Start/End columns and live elapsed duration
+        // Render active running timer row with separate Date/Start/End columns and live elapsed duration
         const openMatch = trimmed.match(/^(.+?)\s*[-–—]\s*$/);
         if (openMatch && isTimerRunning) {
           const startStr = openMatch[1].trim();
@@ -524,6 +632,7 @@
 
             rowsHtml += `
               <tr>
+                <td class="active-entry">${escapeHtml(currentDateStr)}</td>
                 <td class="active-entry">${escapeHtml(startStr)}</td>
                 <td class="active-entry">${escapeHtml(nowCompact)}${CLOCK_SVG}</td>
                 <td class="num running">${formatDuration(liveDiff)}</td>
@@ -537,7 +646,7 @@
         entryCount += 1;
         const parts = trimmed.split(/\s*[-–—]\s*/);
         if (parts.length !== 2) {
-          rowsHtml += `<tr><td>${escapeHtml(trimmed)}</td><td>—</td><td class="error" colspan="2">Invalid format</td></tr>`;
+          rowsHtml += `<tr><td>${escapeHtml(currentDateStr)}</td><td>${escapeHtml(trimmed)}</td><td>—</td><td class="error" colspan="2">Invalid format</td></tr>`;
           return;
         }
 
@@ -547,7 +656,7 @@
         const end = parseTimeToMinutes(endStr);
 
         if (start === null || end === null) {
-          rowsHtml += `<tr><td>${escapeHtml(startStr || trimmed)}</td><td>${escapeHtml(endStr || '—')}</td><td class="error" colspan="2">Invalid time</td></tr>`;
+          rowsHtml += `<tr><td>${escapeHtml(currentDateStr)}</td><td>${escapeHtml(startStr || trimmed)}</td><td>${escapeHtml(endStr || '—')}</td><td class="error" colspan="2">Invalid time</td></tr>`;
           return;
         }
 
@@ -559,6 +668,7 @@
         totalMinutes += diff;
         rowsHtml += `
           <tr>
+            <td>${escapeHtml(currentDateStr)}</td>
             <td>${escapeHtml(startStr)}</td>
             <td>${escapeHtml(endStr)}</td>
             <td class="num">${formatDuration(diff)}</td>
@@ -583,6 +693,7 @@
         <table>
           <thead>
             <tr>
+              <th>Date</th>
               <th>Start</th>
               <th>End</th>
               <th class="num">Duration</th>
@@ -594,7 +705,7 @@
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="2">Total</td>
+              <td colspan="3">Total</td>
               <td class="num">${formatDuration(totalMinutes)}</td>
               <td class="num">${formatDecimal(totalMinutes)} hrs</td>
             </tr>
@@ -633,44 +744,48 @@
     }
 
     /**
-     * Opens the manual entries modal and snapshots existing input for Cancel.
+     * Opens the expandable manual entries section and snapshots existing input for Cancel.
      */
-    function openModal() {
-      modalSnapshot = timeInput.value;
-      modalBackdrop.classList.add('open');
-      modalBackdrop.setAttribute('aria-hidden', 'false');
+    function openManualPanel() {
+      manualSnapshot = timeInput.value;
+      manualEntriesPanel.classList.add('open');
+      manualEntriesPanel.setAttribute('aria-hidden', 'false');
+      toggleManualBtn.setAttribute('aria-expanded', 'true');
+      toggleManualBtn.textContent = 'Hide manual entries';
       timeInput.focus();
     }
 
     /**
-     * Closes the manual entries modal, restoring the snapshot if cancelled.
+     * Closes the expandable manual entries section, restoring the snapshot if cancelled.
      */
-    function closeModal(restoreSnapshot = false) {
+    function closeManualPanel(restoreSnapshot = false) {
       if (restoreSnapshot) {
-        timeInput.value = modalSnapshot;
+        timeInput.value = manualSnapshot;
       }
-      modalBackdrop.classList.remove('open');
-      modalBackdrop.setAttribute('aria-hidden', 'true');
-      openModalBtn.focus();
+      manualEntriesPanel.classList.remove('open');
+      manualEntriesPanel.setAttribute('aria-hidden', 'true');
+      toggleManualBtn.setAttribute('aria-expanded', 'false');
+      toggleManualBtn.textContent = 'Add manual entries...';
+      toggleManualBtn.focus();
     }
 
-    // Modal event listeners
-    openModalBtn.addEventListener('click', openModal);
-    cancelModalBtn.addEventListener('click', () => closeModal(true));
-    saveCalcModalBtn.addEventListener('click', () => {
-      closeModal(false);
+    // Expandable manual entries event listeners
+    toggleManualBtn.addEventListener('click', () => {
+      if (manualEntriesPanel.classList.contains('open')) {
+        closeManualPanel(true);
+      } else {
+        openManualPanel();
+      }
+    });
+    cancelManualBtn.addEventListener('click', () => closeManualPanel(true));
+    saveCalcManualBtn.addEventListener('click', () => {
+      closeManualPanel(false);
       calculate({ recordTimestamp: true });
     });
 
-    modalBackdrop.addEventListener('click', (event) => {
-      if (event.target === modalBackdrop) {
-        closeModal(true);
-      }
-    });
-
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && modalBackdrop.classList.contains('open')) {
-        closeModal(true);
+      if (event.key === 'Escape' && manualEntriesPanel.classList.contains('open')) {
+        closeManualPanel(true);
       }
     });
 
@@ -749,6 +864,23 @@
       }
 
       resetClearConfirm();
+
+      // Snapshot the current table into cleared history before wiping
+      const tableEl = output.querySelector('table');
+      if (tableEl) {
+        const now = new Date();
+        const clearedAt = `${formatShortDate(now)} ${formatClockTimestamp(now)}`;
+        const rowCount = tableEl.querySelectorAll('tbody tr').length;
+        const totalDurationCell = tableEl.querySelector('tfoot tr td:nth-child(2)');
+        const totalLabel = totalDurationCell ? totalDurationCell.textContent.trim() : '';
+        clearedHistory.unshift({
+          clearedAt,
+          summary: `${rowCount} ${rowCount === 1 ? 'entry' : 'entries'} · ${totalLabel}`,
+          tableHtml: tableEl.outerHTML
+        });
+        renderHistory();
+      }
+
       stopLiveTick();
       timeInput.value = '';
       output.innerHTML = '';
