@@ -5,230 +5,391 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TimePal</title>
   <style>
-    /* Base layout and typography */
+    /* Base dark midnight blue/purple layout and typography */
+    html {
+      min-height: 100%;
+    }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 600px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      box-sizing: border-box;
       line-height: 1.5;
-      background-color: #121417;
-      color: #e6edf3;
+      color: #ede9fe;
+      background-color: #0e0c1d;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(67, 56, 202, 0.28) 0%, transparent 55%),
+        linear-gradient(180deg, #131029 0%, #090814 100%);
+      background-attachment: fixed;
     }
-
-    h2 {
-      color: #f0f6fc;
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
       margin-bottom: 1rem;
     }
-
-    /* Hidden utility for collapsing the textarea cleanly */
-    .hidden {
-      display: none;
+    h2 {
+      margin: 0;
+      color: #f5f3ff;
+      letter-spacing: -0.01em;
     }
 
-    /* Input textarea styling */
+    /* Monospace textarea inside the manual entries modal */
     textarea {
       width: 100%;
       box-sizing: border-box;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 14px;
-      padding: 0.65rem;
-      background-color: #1b1f24;
-      color: #e6edf3;
-      border: 1px solid #323842;
+      padding: 0.6rem;
+      border: 1px solid #352c5c;
       border-radius: 6px;
-      resize: vertical;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background-color: #131026;
+      color: #ede9fe;
     }
     textarea::placeholder {
-      color: #6e7681;
+      color: #7e74a8;
     }
     textarea:focus {
       outline: none;
-      border-color: #0066cc;
-      box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.25);
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
     }
 
-    /* Action button styling */
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
-    }
-    .button-group-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
+    /* Action button rows */
+    .timer-row {
+      margin-top: 0.25rem;
     }
     button {
+      padding: 0.5rem 1.1rem;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.4rem;
-      padding: 0.5rem 1.25rem;
-      font-size: 15px;
-      cursor: pointer;
-      background-color: #0066cc;
       color: #fff;
-      border: none;
-      border-radius: 4px;
-      transition: background-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    button:hover {
-      background-color: #0052a3;
+    button.primary {
+      background-color: #6366f1;
+    }
+    button.primary:hover {
+      background-color: #4f46e5;
     }
     button.secondary {
-      background-color: #6c757d;
-      color: #fff;
+      background-color: #261f47;
+      border: 1px solid #3b3169;
+      color: #e0d7ff;
     }
     button.secondary:hover {
-      background-color: #5a6268;
+      background-color: #32285c;
+      border-color: #4f428a;
     }
-    button.toggle-btn {
-      background-color: #252a31;
-      color: #e6edf3;
-      border: 1px solid #323842;
+    button.confirm-danger {
+      background-color: #991b1b;
+      border: 1px solid #dc2626;
+      color: #fee2e2;
     }
-    button.toggle-btn:hover {
-      background-color: #2f3640;
+    button.confirm-danger:hover {
+      background-color: #b91c1c;
     }
     button.timer-start {
-      background-color: #198754;
-      color: #fff;
+      width: 100%;
+      padding: 0.65rem 1.25rem;
+      font-size: 15px;
+      background-color: #16a34a;
     }
     button.timer-start:hover {
-      background-color: #157347;
+      background-color: #15803d;
     }
     button.timer-stop {
-      background-color: #dc3545;
-      color: #fff;
+      width: 100%;
+      padding: 0.65rem 1.25rem;
+      font-size: 15px;
+      background-color: #dc2626;
     }
     button.timer-stop:hover {
-      background-color: #bb2d3b;
-    }
-    .btn-icon {
-      font-size: 12px;
-      line-height: 1;
+      background-color: #b91c1c;
     }
 
-    /* Results table styling */
+    /* Results table card container & styling */
+    .entries-card {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background-color: #16122b;
+      border: 1px solid #302759;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(5, 4, 14, 0.45);
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 1.5rem;
+      margin-top: 0;
       font-size: 14px;
-      background-color: #1b1f24;
-      border: 1px solid #323842;
+      background-color: #1c1738;
+      border: 1px solid #2f2657;
       border-radius: 6px;
       overflow: hidden;
     }
     th, td {
       text-align: left;
-      padding: 0.6rem 0.75rem;
-      border-bottom: 1px solid #323842;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid #2a234d;
     }
     th {
-      background-color: #252a31;
-      color: #f0f6fc;
       font-family: system-ui, -apple-system, sans-serif;
+      background-color: #231c44;
+      color: #ddd6fe;
       font-weight: 600;
-    }
-    tbody tr:hover {
-      background-color: #21262d;
     }
     tfoot td {
       font-weight: bold;
-      border-top: 2px solid #484f58;
+      border-top: 2px solid #43377a;
       border-bottom: none;
-      background-color: #252a31;
-      color: #f0f6fc;
+      background-color: #231c44;
+      color: #f5f3ff;
     }
-
-    /* Utility classes */
     .error {
-      color: #ff6b6b;
-    }
-    .in-progress {
-      color: #58a6ff;
-      font-style: italic;
+      color: #fda4af;
     }
     .running {
-      color: #58a6ff;
       font-style: italic;
-      font-family: system-ui, -apple-system, sans-serif;
+      color: #c4b5fd;
     }
-    .last-calculated {
-      margin-top: 0.75rem;
-      font-size: 12px;
-      color: #8b949e;
-      text-align: right;
+    .active-entry {
+      font-style: italic;
+      color: #f5f3ff;
     }
-    td.num {
+    .clock-icon {
+      width: 13px;
+      height: 13px;
+      vertical-align: -2px;
+      margin-left: 0.35rem;
+      color: #a78bfa;
+      flex-shrink: 0;
+    }
+    .num {
       text-align: right;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    th.num {
-      text-align: right;
+    .table-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.75rem;
+    }
+    .last-calculated {
+      margin-top: 0.6rem;
+      font-size: 12.5px;
+      color: #9b90c9;
+    }
+    .entries-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .entries-card-footer .last-calculated {
+      margin-top: 0;
+    }
+    .entries-card-footer .table-footer-actions {
+      margin-top: 0;
+      margin-left: auto;
+    }
+
+    /* Centered dark purple-slate modal for manual entries */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(8, 6, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background-color: #191533;
+      border: 1px solid #352c5c;
+      border-radius: 8px;
+      padding: 1.25rem;
+      box-shadow: 0 16px 40px rgba(5, 4, 14, 0.7);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #f5f3ff;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
     }
   </style>
 </head>
 <body>
 
-  <h2>TimePal</h2>
-  <!-- 10-row textarea for entering time ranges (hidden by default) -->
-  <textarea id="timeInput" class="hidden" rows="10" placeholder="6:12p - 7:14p&#10;9:00am - 11:30am&#10;11:45p - 1:15a"></textarea>
-  <div class="button-group">
-    <div class="button-group-left">
-      <button id="calcBtn" type="button">Calculate</button>
-      <button id="clearBtn" class="secondary" type="button">Clear</button>
-      <button id="toggleTextareaBtn" class="toggle-btn" type="button" aria-expanded="false" aria-controls="timeInput">Show Input</button>
-    </div>
-    <button id="timerBtn" class="timer-start" type="button"><span class="btn-icon">&#9654;</span> Start</button>
+  <!-- Top header row with TimePal title on left and Add manual entries on right -->
+  <header class="app-header">
+    <h2>TimePal</h2>
+    <button id="openModalBtn" class="secondary" type="button">Add manual entries...</button>
+  </header>
+
+  <!-- Full-width Start / Stop timer row -->
+  <div class="timer-row">
+    <button id="timerBtn" class="timer-start" type="button" aria-pressed="false">
+      <span id="timerIcon" aria-hidden="true">&#9654;</span>
+      <span id="timerLabel">Start</span>
+    </button>
   </div>
 
-  <!-- Container where the calculated results table will be injected -->
-  <div id="output"></div>
-  <div id="lastCalc" class="last-calculated"></div>
+  <!-- Results table card, conditional Clear button, and timestamp -->
+  <section id="entriesCard" class="entries-card" style="display: none;" aria-label="Time Entries">
+    <div id="output"></div>
+    <div class="entries-card-footer">
+      <div id="lastCalculated" class="last-calculated"></div>
+      <div id="tableFooterActions" class="table-footer-actions" style="display: none;">
+        <button id="clearBtn" class="secondary" type="button">Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Manual entries modal dialog -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Manual Entries</h3>
+      </div>
+      <textarea id="timeInput" rows="10" placeholder="6:12p - 7:14p&#10;12pm - 12:13p&#10;11:45p - 1:15a"></textarea>
+      <div class="modal-actions">
+        <button id="cancelModalBtn" class="secondary" type="button">Cancel</button>
+        <button id="saveCalcModalBtn" class="primary" type="button">Calculate &amp; Close</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Track whether the timer is currently running
+    const openModalBtn = document.getElementById('openModalBtn');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const saveCalcModalBtn = document.getElementById('saveCalcModalBtn');
+    const timeInput = document.getElementById('timeInput');
+    const timerBtn = document.getElementById('timerBtn');
+    const timerIcon = document.getElementById('timerIcon');
+    const timerLabel = document.getElementById('timerLabel');
+    const clearBtn = document.getElementById('clearBtn');
+    const entriesCard = document.getElementById('entriesCard');
+    const output = document.getElementById('output');
+    const tableFooterActions = document.getElementById('tableFooterActions');
+    const lastCalculatedEl = document.getElementById('lastCalculated');
+
+    // Inline clock icon shown beside active running entries
+    const CLOCK_SVG = `
+      <svg class="clock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.25"></circle>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 4.75V8l2.25 1.5"></path>
+      </svg>
+    `;
+
     let isTimerRunning = false;
-    // Track whether the textarea is currently hidden (defaults to true)
-    let isTextareaHidden = true;
+    let liveTickInterval = null;
+    let lastCalculatedTime = null;
+    let modalSnapshot = '';
+    let clearConfirmInterval = null;
+    let clearConfirmRemaining = 0;
+    let isClearConfirming = false;
+
+    const STORAGE_KEY = 'timepal_state_v1';
 
     /**
-     * Formats a Date object into compact 12-hour time (e.g., "12:49p" or "6:12a").
+     * Saves current entries, timer state, and last calculated timestamp to localStorage,
+     * and notifies any native WKWebView host if present.
      */
-    function formatCompactTime(date) {
-      let hours = date.getHours();
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const suffix = hours >= 12 ? 'p' : 'a';
-      hours = hours % 12;
-      if (hours === 0) hours = 12;
-      return `${hours}:${minutes}${suffix}`;
-    }
+    function saveState() {
+      const payload = {
+        rawText: timeInput.value,
+        isTimerRunning,
+        lastCalculatedISO: lastCalculatedTime ? lastCalculatedTime.toISOString() : null
+      };
 
-    /**
-     * Updates the Start/Stop button UI to reflect the current timer state.
-     */
-    function updateTimerButtonUI() {
-      const timerBtn = document.getElementById('timerBtn');
-      if (isTimerRunning) {
-        timerBtn.className = 'timer-stop';
-        timerBtn.innerHTML = '<span class="btn-icon">&#9632;</span> Stop';
-      } else {
-        timerBtn.className = 'timer-start';
-        timerBtn.innerHTML = '<span class="btn-icon">&#9654;</span> Start';
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.warn('Unable to persist TimePal state to localStorage:', err);
+      }
+
+      // Optional bridge to native macOS WKWebView host (for WidgetKit App Group sync)
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.timepalSync) {
+          window.webkit.messageHandlers.timepalSync.postMessage(payload);
+        }
+      } catch (err) {
+        // Ignore when running in a standard browser
       }
     }
 
     /**
-     * Parses a time string (e.g., "6:12p", "12pm", "11:30am", "18:15") into minutes since midnight.
-     * Supports optional :MM minutes (defaults to 00 if omitted).
-     * Returns null if the string is invalid.
+     * Restores saved entries, running timer status, and timestamp from localStorage on page load.
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+
+        const saved = JSON.parse(raw);
+        if (typeof saved.rawText === 'string') {
+          timeInput.value = saved.rawText;
+        }
+
+        if (saved.lastCalculatedISO) {
+          const parsedDate = new Date(saved.lastCalculatedISO);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            lastCalculatedTime = parsedDate;
+          }
+        }
+
+        // Verify the last non-empty line actually has an open dash if timer was running
+        const lines = timeInput.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const lastLine = lines.length > 0 ? lines[lines.length - 1] : '';
+        const hasOpenTimerLine = /^.+?\s*[-–—]\s*$/.test(lastLine);
+
+        if (saved.isTimerRunning && hasOpenTimerLine) {
+          setTimerButtonState(true);
+          startLiveTick();
+          calculate({ recordTimestamp: false, persist: false });
+          updateLastCalculatedDisplay();
+        } else {
+          setTimerButtonState(false);
+          if (timeInput.value.trim()) {
+            calculate({ recordTimestamp: false, persist: false });
+            updateLastCalculatedDisplay();
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to restore TimePal state from localStorage:', err);
+      }
+    }
+
+    /**
+     * Parses a time string (e.g., "6:12p", "12pm", "18:30") into minutes since midnight.
      */
     function parseTimeToMinutes(str) {
       const match = str.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap]m?)?$/i);
@@ -256,7 +417,7 @@
     }
 
     /**
-     * Formats a duration in minutes into "Xh XXm" format.
+     * Formats a minute count into "Xh YYm".
      */
     function formatDuration(totalMinutes) {
       const hrs = Math.floor(totalMinutes / 60);
@@ -265,62 +426,131 @@
     }
 
     /**
-     * Formats a duration in minutes into decimal hours (2 decimal places).
+     * Formats a minute count into decimal hours (2 decimal places).
      */
     function formatDecimal(totalMinutes) {
       return (totalMinutes / 60).toFixed(2);
     }
 
     /**
-     * Parses all lines in the textarea, renders the results table,
-     * and updates the "Last calculated" timestamp.
-     * When updateTimestamp is false (e.g., immediately upon clicking Start),
-     * the table is shown with the "running" row without altering the last calculation time.
+     * Formats a Date into compact 12-hour notation (e.g., "12:49p").
      */
-    function calculateDurations(updateTimestamp = true) {
-      const rawText = document.getElementById('timeInput').value;
+    function formatCompactTime(date = new Date()) {
+      let hours = date.getHours();
+      const minutes = date.getMinutes();
+      const suffix = hours >= 12 ? 'p' : 'a';
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      return `${hours}:${String(minutes).padStart(2, '0')}${suffix}`;
+    }
+
+    /**
+     * Formats a Date into a readable local clock string for the "Last calculated" label.
+     */
+    function formatClockTimestamp(date = new Date()) {
+      return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    }
+
+    /**
+     * Updates the Start/Stop button appearance and ARIA state.
+     */
+    function setTimerButtonState(running) {
+      isTimerRunning = running;
+      timerBtn.setAttribute('aria-pressed', String(running));
+      if (running) {
+        timerBtn.classList.remove('timer-start');
+        timerBtn.classList.add('timer-stop');
+        timerIcon.innerHTML = '&#9632;';
+        timerLabel.textContent = 'Stop';
+      } else {
+        timerBtn.classList.remove('timer-stop');
+        timerBtn.classList.add('timer-start');
+        timerIcon.innerHTML = '&#9654;';
+        timerLabel.textContent = 'Start';
+      }
+    }
+
+    /**
+     * Updates the "Last calculated at" footer text.
+     */
+    function updateLastCalculatedDisplay() {
+      if (!lastCalculatedTime) {
+        lastCalculatedEl.textContent = '';
+        return;
+      }
+      lastCalculatedEl.textContent = `Last calculated at ${formatClockTimestamp(lastCalculatedTime)}`;
+    }
+
+    /**
+     * Escapes HTML special characters before rendering user input in table cells.
+     */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /**
+     * Evaluates all lines in the textarea, renders the 4-column table (Start, End, Duration, Decimal),
+     * toggles the Clear button, and optionally updates the "Last calculated at" timestamp.
+     */
+    function calculate({ recordTimestamp = true, persist = true } = {}) {
+      const rawText = timeInput.value;
       const lines = rawText.split(/\r?\n/);
-      const output = document.getElementById('output');
-      const lastCalc = document.getElementById('lastCalc');
 
       let totalMinutes = 0;
       let rowsHtml = '';
+      let entryCount = 0;
+      const nowCompact = formatCompactTime();
+      const nowMins = parseTimeToMinutes(nowCompact);
 
       lines.forEach((line) => {
         const trimmed = line.trim();
         if (!trimmed) return;
 
-        const parts = trimmed.split(/\s*[-–—]\s*/);
+        // Render active running timer row with separate Start/End columns and live elapsed duration
+        const openMatch = trimmed.match(/^(.+?)\s*[-–—]\s*$/);
+        if (openMatch && isTimerRunning) {
+          const startStr = openMatch[1].trim();
+          const startMins = parseTimeToMinutes(startStr);
+          if (startMins !== null && nowMins !== null) {
+            entryCount += 1;
+            let liveDiff = nowMins - startMins;
+            if (liveDiff < 0) {
+              liveDiff += 24 * 60;
+            }
+            totalMinutes += liveDiff;
 
-        // Handle an open timer line (e.g., "12:49p" or "12:49p -")
-        if (parts.length === 1 || (parts.length === 2 && parts[1] === '')) {
-          const singleStart = parseTimeToMinutes(parts[0]);
-          if (singleStart !== null) {
             rowsHtml += `
               <tr>
-                <td>${trimmed}</td>
-                <td class="num running">running</td>
-                <td class="num running">running</td>
+                <td class="active-entry">${escapeHtml(startStr)}</td>
+                <td class="active-entry">${escapeHtml(nowCompact)}${CLOCK_SVG}</td>
+                <td class="num running">${formatDuration(liveDiff)}</td>
+                <td class="num running">${formatDecimal(liveDiff)} hrs</td>
               </tr>
             `;
             return;
           }
         }
 
+        entryCount += 1;
+        const parts = trimmed.split(/\s*[-–—]\s*/);
         if (parts.length !== 2) {
-          rowsHtml += `<tr><td>${trimmed}</td><td class="error" colspan="2">Invalid format</td></tr>`;
+          rowsHtml += `<tr><td>${escapeHtml(trimmed)}</td><td>—</td><td class="error" colspan="2">Invalid format</td></tr>`;
           return;
         }
 
-        const start = parseTimeToMinutes(parts[0]);
-        const end = parseTimeToMinutes(parts[1]);
+        const startStr = parts[0].trim();
+        const endStr = parts[1].trim();
+        const start = parseTimeToMinutes(startStr);
+        const end = parseTimeToMinutes(endStr);
 
         if (start === null || end === null) {
-          rowsHtml += `<tr><td>${trimmed}</td><td class="error" colspan="2">Invalid time</td></tr>`;
+          rowsHtml += `<tr><td>${escapeHtml(startStr || trimmed)}</td><td>${escapeHtml(endStr || '—')}</td><td class="error" colspan="2">Invalid time</td></tr>`;
           return;
         }
 
-        // Calculate difference, rolling across midnight if needed
         let diff = end - start;
         if (diff < 0) {
           diff += 24 * 60;
@@ -329,29 +559,32 @@
         totalMinutes += diff;
         rowsHtml += `
           <tr>
-            <td>${trimmed}</td>
+            <td>${escapeHtml(startStr)}</td>
+            <td>${escapeHtml(endStr)}</td>
             <td class="num">${formatDuration(diff)}</td>
             <td class="num">${formatDecimal(diff)} hrs</td>
           </tr>
         `;
       });
 
-      if (updateTimestamp) {
-        const now = new Date();
-        lastCalc.textContent = `Last calculated at ${now.toLocaleTimeString()}`;
-      }
-
-      if (!rowsHtml) {
+      if (!rowsHtml || entryCount === 0) {
         output.innerHTML = '';
+        resetClearConfirm();
+        entriesCard.style.display = 'none';
+        tableFooterActions.style.display = 'none';
+        lastCalculatedTime = null;
+        updateLastCalculatedDisplay();
+        if (persist) saveState();
         return;
       }
 
-      // Render the complete results table with total footer
+      entriesCard.style.display = 'block';
       output.innerHTML = `
         <table>
           <thead>
             <tr>
-              <th>Entry</th>
+              <th>Start</th>
+              <th>End</th>
               <th class="num">Duration</th>
               <th class="num">Decimal</th>
             </tr>
@@ -361,84 +594,174 @@
           </tbody>
           <tfoot>
             <tr>
-              <td>Total</td>
+              <td colspan="2">Total</td>
               <td class="num">${formatDuration(totalMinutes)}</td>
               <td class="num">${formatDecimal(totalMinutes)} hrs</td>
             </tr>
           </tfoot>
         </table>
       `;
+      tableFooterActions.style.display = 'flex';
+
+      if (recordTimestamp) {
+        lastCalculatedTime = new Date();
+        updateLastCalculatedDisplay();
+      }
+
+      if (persist) {
+        saveState();
+      }
     }
 
-    // Attach click handler to the Calculate button
-    document.getElementById('calcBtn').addEventListener('click', () => calculateDurations(true));
+    /**
+     * Periodically updates the live current end time and elapsed duration for an active timer every 15 seconds.
+     */
+    function startLiveTick() {
+      stopLiveTick();
+      liveTickInterval = setInterval(() => {
+        if (isTimerRunning) {
+          calculate({ recordTimestamp: false, persist: false });
+        }
+      }, 15000);
+    }
 
-    // Attach click handler to the Start/Stop timer toggle button
-    document.getElementById('timerBtn').addEventListener('click', () => {
-      const timeInput = document.getElementById('timeInput');
-      const currentTime = formatCompactTime(new Date());
+    function stopLiveTick() {
+      if (liveTickInterval !== null) {
+        clearInterval(liveTickInterval);
+        liveTickInterval = null;
+      }
+    }
+
+    /**
+     * Opens the manual entries modal and snapshots existing input for Cancel.
+     */
+    function openModal() {
+      modalSnapshot = timeInput.value;
+      modalBackdrop.classList.add('open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+      timeInput.focus();
+    }
+
+    /**
+     * Closes the manual entries modal, restoring the snapshot if cancelled.
+     */
+    function closeModal(restoreSnapshot = false) {
+      if (restoreSnapshot) {
+        timeInput.value = modalSnapshot;
+      }
+      modalBackdrop.classList.remove('open');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+      openModalBtn.focus();
+    }
+
+    // Modal event listeners
+    openModalBtn.addEventListener('click', openModal);
+    cancelModalBtn.addEventListener('click', () => closeModal(true));
+    saveCalcModalBtn.addEventListener('click', () => {
+      closeModal(false);
+      calculate({ recordTimestamp: true });
+    });
+
+    modalBackdrop.addEventListener('click', (event) => {
+      if (event.target === modalBackdrop) {
+        closeModal(true);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modalBackdrop.classList.contains('open')) {
+        closeModal(true);
+      }
+    });
+
+    // Start / Stop timer button handler
+    timerBtn.addEventListener('click', () => {
+      const nowStr = formatCompactTime();
 
       if (!isTimerRunning) {
-        // Start state: add a new line with the current time and show table with "running" row
-        const existing = timeInput.value;
-        const needsNewline = existing.length > 0 && !existing.endsWith('\n');
-        timeInput.value = existing + (needsNewline ? '\n' : '') + `${currentTime} - `;
-        timeInput.scrollTop = timeInput.scrollHeight;
-
-        isTimerRunning = true;
-        updateTimerButtonUI();
-        calculateDurations(false);
+        const currentVal = timeInput.value;
+        const needsNewline = currentVal.length > 0 && !currentVal.endsWith('\n');
+        timeInput.value = `${currentVal}${needsNewline ? '\n' : ''}${nowStr} - `;
+        setTimerButtonState(true);
+        startLiveTick();
+        calculate({ recordTimestamp: false });
       } else {
-        // Stop state: append the end time to the active line and recalculate totals & timestamp
+        stopLiveTick();
         const lines = timeInput.value.split(/\r?\n/);
-        let targetIdx = lines.length - 1;
-        while (targetIdx > 0 && lines[targetIdx].trim() === '') {
-          targetIdx--;
+        let updated = false;
+
+        for (let i = lines.length - 1; i >= 0; i--) {
+          if (lines[i].trim() !== '') {
+            const trimmedLine = lines[i].trimEnd();
+            if (/[-–—]\s*$/.test(trimmedLine)) {
+              lines[i] = `${trimmedLine} ${nowStr}`;
+            } else {
+              lines[i] = `${trimmedLine} - ${nowStr}`;
+            }
+            updated = true;
+            break;
+          }
         }
 
-        const activeLine = lines[targetIdx].trim();
-        if (!activeLine) {
-          lines[targetIdx] = `${currentTime} - ${currentTime}`;
-        } else if (/[-–—]\s*$/.test(activeLine)) {
-          lines[targetIdx] = `${activeLine} ${currentTime}`;
-        } else {
-          lines[targetIdx] = `${activeLine} - ${currentTime}`;
+        if (!updated) {
+          lines.push(`${nowStr} - ${nowStr}`);
         }
 
         timeInput.value = lines.join('\n');
-        isTimerRunning = false;
-        updateTimerButtonUI();
-        calculateDurations(true);
+        setTimerButtonState(false);
+        calculate({ recordTimestamp: true });
       }
     });
 
-    // Attach click handler to the Clear button
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      const timeInput = document.getElementById('timeInput');
+    /**
+     * Resets the Clear button back to its default state and stops any active countdown.
+     */
+    function resetClearConfirm() {
+      if (clearConfirmInterval !== null) {
+        clearInterval(clearConfirmInterval);
+        clearConfirmInterval = null;
+      }
+      clearConfirmRemaining = 0;
+      isClearConfirming = false;
+      clearBtn.textContent = 'Clear';
+      clearBtn.classList.remove('confirm-danger');
+      clearBtn.classList.add('secondary');
+    }
+
+    // Clear button handler with inline 2-step confirmation and countdown (no browser confirm() dialog)
+    clearBtn.addEventListener('click', () => {
+      if (!isClearConfirming) {
+        isClearConfirming = true;
+        clearConfirmRemaining = 4;
+        clearBtn.textContent = `Confirm Clear? (${clearConfirmRemaining}s)`;
+        clearBtn.classList.remove('secondary');
+        clearBtn.classList.add('confirm-danger');
+
+        clearConfirmInterval = setInterval(() => {
+          clearConfirmRemaining -= 1;
+          if (clearConfirmRemaining <= 0) {
+            resetClearConfirm();
+          } else {
+            clearBtn.textContent = `Confirm Clear? (${clearConfirmRemaining}s)`;
+          }
+        }, 1000);
+        return;
+      }
+
+      resetClearConfirm();
+      stopLiveTick();
       timeInput.value = '';
-      document.getElementById('output').innerHTML = '';
-      document.getElementById('lastCalc').textContent = '';
-      isTimerRunning = false;
-      updateTimerButtonUI();
-      if (!isTextareaHidden) {
-        timeInput.focus();
-      }
+      output.innerHTML = '';
+      entriesCard.style.display = 'none';
+      tableFooterActions.style.display = 'none';
+      lastCalculatedTime = null;
+      updateLastCalculatedDisplay();
+      setTimerButtonState(false);
+      saveState();
     });
 
-    // Attach click handler to toggle visibility of the 10-row textarea
-    document.getElementById('toggleTextareaBtn').addEventListener('click', () => {
-      const timeInput = document.getElementById('timeInput');
-      const toggleBtn = document.getElementById('toggleTextareaBtn');
-
-      isTextareaHidden = !isTextareaHidden;
-      timeInput.classList.toggle('hidden', isTextareaHidden);
-      toggleBtn.setAttribute('aria-expanded', String(!isTextareaHidden));
-      toggleBtn.textContent = isTextareaHidden ? 'Show Input' : 'Hide Input';
-
-      if (!isTextareaHidden) {
-        timeInput.focus();
-      }
-    });
+    // Hydrate saved state on initial load
+    loadState();
   </script>
 </body>
 </html>
